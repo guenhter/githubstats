@@ -103,8 +103,10 @@ PENDING=$(mktemp)
 trap 'rm -f "$DONE_REPOS" "$PENDING"' EXIT
 
 # Build the set of repos already present in the output file (empty if none yet).
+# LC_ALL=C keeps sort/comm on the same byte order; host locales (and broken
+# locale installs) otherwise make comm abort with "not in sorted order".
 if [[ -f "$LANGUAGES_OUT" ]]; then
-  awk -F'"' '/"repo"/{print $4}' "$LANGUAGES_OUT" | sort -u > "$DONE_REPOS"
+  awk -F'"' '/"repo"/{print $4}' "$LANGUAGES_OUT" | LC_ALL=C sort -u > "$DONE_REPOS"
 else
   : > "$DONE_REPOS"
 fi
@@ -113,8 +115,8 @@ fi
 # Reads from the *filtered* CSV so only repos that survived the filter chain
 # are fetched.  This keeps the repo-language-loader's GraphQL fetch volume within
 # GitHub's rate-limit ceiling.
-awk -F',' 'NR>1 && ($3 == "PullRequestEvent" || $3 == "IssuesEvent" || $3 == "PushEvent" || $3 == "WatchEvent") {print $2}' "$FILTERED_OUT" | sort -u \
-  | comm -23 - "$DONE_REPOS" > "$PENDING"
+awk -F',' 'NR>1 && ($3 == "PullRequestEvent" || $3 == "IssuesEvent" || $3 == "PushEvent" || $3 == "WatchEvent") {print $2}' "$FILTERED_OUT" | LC_ALL=C sort -u \
+  | LC_ALL=C comm -23 - "$DONE_REPOS" > "$PENDING"
 
 PENDING_COUNT=$(wc -l < "$PENDING")
 if [[ "$PENDING_COUNT" -eq 0 ]]; then
