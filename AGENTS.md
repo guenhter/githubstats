@@ -89,7 +89,7 @@ Individual pipeline step examples are documented in `docs/PIPELINE.md`.
 
 When adding or refreshing a month’s ratings (e.g. via `collect_month.sh` or the pipeline in `docs/PIPELINE.md`):
 
-1. **Write the monthly headline** — follow [`docs/HEADLINE.md`](docs/HEADLINE.md), then add a `"YYYY-MM": "…"` entry to [`data/stats/headlines.json`](data/stats/headlines.json). Do **not** invent a formula in `index.html`; the UI only displays curated text. Every month needs an entry (a “quiet month” blurb if nothing moved).
+1. **Write the monthly headline** — follow [`docs/HEADLINE.md`](docs/HEADLINE.md), then add a `"YYYY-MM": [ "…", "…" ]` entry to [`data/stats/headlines.json`](data/stats/headlines.json) (always an array; one paragraph per language mentioned). Do **not** invent a formula in `index.html`; the UI only displays curated text. Every month needs an entry (a one-element “quiet month” array if nothing moved).
 2. **Republish the README hero screenshot** so the image matches the latest data range and headline:
 
 ```bash
@@ -152,8 +152,10 @@ Do not use `file://` — ECharts and `fetch` require HTTP.
 - [ ] Title shows the full data range in smaller text (e.g. `2015-01 – 2026-10`);
       on mobile the range stacks under the title
 - [ ] Monthly headline appears under the title for the zoom-end month
-      (e.g. `October Headline: …`) from `data/stats/headlines.json`; every published
-      month should have an entry; updates when the zoom end month changes; independent of metric
+      (e.g. `November Headline:` plus one or more paragraphs) from
+      `data/stats/headlines.json`; every published month should have an entry;
+      updates when the zoom end month changes; independent of metric; multi-paragraph
+      months render as separate `<p>` blocks (not one run-on line)
 - [ ] No horizontal page overflow; no JS console errors
 - [ ] Chart renders series; legend toggles series on/off
 - [ ] Chart zoom works (slider and/or wheel/pinch); x-axis labels densify when zoomed in

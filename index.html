@@ -55,7 +55,7 @@
     .monthly-headline {
       margin-top: 8px;
       font-size: 0.95rem;
-      line-height: 1.4;
+      line-height: 1.45;
       color: #c9d1d9;
       max-width: 52rem;
     }
@@ -65,8 +65,18 @@
     }
 
     .monthly-headline .headline-label {
+      display: block;
+      margin-bottom: 4px;
       font-weight: 600;
       color: #e6edf3;
+    }
+
+    .monthly-headline p {
+      margin: 0 0 0.55em;
+    }
+
+    .monthly-headline p:last-child {
+      margin-bottom: 0;
     }
 
     @media (max-width: 599px) {
@@ -550,7 +560,7 @@
     <h1>GitHub Language Trends</h1>
     <span id="dataRange" class="data-range"></span>
   </div>
-  <p id="monthlyHeadline" class="monthly-headline"></p>
+  <div id="monthlyHeadline" class="monthly-headline"></div>
 </div>
 
 <div class="controls">
@@ -760,7 +770,7 @@ let legendSelected = null;
 let zoomStartPct = 0;
 let zoomEndPct = 100;
 let tableZoomTimer = null;
-// Curated month → sentence map from headlines.json (see docs/HEADLINE.md).
+// Curated month → paragraph-array map from headlines.json (see docs/HEADLINE.md).
 let headlinesByMonth = {};
 
 // ── Controls ──────────────────────────────────────────────────────────────────
@@ -888,19 +898,27 @@ function monthDisplayName(ym) {
   return MONTH_NAMES[m - 1] ?? ym;
 }
 
-/** Show curated sentence for the zoom-end month; hide when missing. */
+/** Show curated paragraphs for the zoom-end month; hide when missing. */
 function renderMonthlyHeadline(month) {
   const el = document.getElementById('monthlyHeadline');
-  const sentence = month ? headlinesByMonth[month] : null;
-  if (!sentence) {
-    el.textContent = '';
+  const value = month ? headlinesByMonth[month] : null;
+  const paragraphs = Array.isArray(value)
+    ? value.map(p => String(p).trim()).filter(Boolean)
+    : [];
+  if (!paragraphs.length) {
+    el.replaceChildren();
     return;
   }
   el.replaceChildren();
   const strong = document.createElement('span');
   strong.className = 'headline-label';
-  strong.textContent = `${monthDisplayName(month)} Headline: `;
-  el.append(strong, document.createTextNode(sentence));
+  strong.textContent = `${monthDisplayName(month)} Headline:`;
+  el.append(strong);
+  for (const text of paragraphs) {
+    const p = document.createElement('p');
+    p.textContent = text;
+    el.append(p);
+  }
 }
 
 async function loadHeadlines() {
