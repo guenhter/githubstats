@@ -55,7 +55,7 @@ docker_run() {
     --mount "type=bind,source=${SCRIPT_DIR},target=/app" \
     --env "GITHUB_TOKEN=${GITHUB_TOKEN}" \
     --workdir /app \
-    rust:1.96 \
+    rust:1.100.1 \
     cargo run --release --bin "$@"
 }
 
