@@ -589,11 +589,12 @@
   <span id="tableCaption"></span>
   <label for="compareYears">Compare vs</label>
   <select id="compareYears">
-    <option value="1" selected>1 year ago</option>
-    <option value="2">2 years ago</option>
-    <option value="3">3 years ago</option>
-    <option value="5">5 years ago</option>
-    <option value="10">10 years ago</option>
+    <option value="1">1 month ago</option>
+    <option value="12" selected>1 year ago</option>
+    <option value="24">2 years ago</option>
+    <option value="36">3 years ago</option>
+    <option value="60">5 years ago</option>
+    <option value="120">10 years ago</option>
   </select>
 </div>
 <div class="table-wrap">
@@ -1143,14 +1144,16 @@ function renderLegend(languages, selected) {
 // ── Table ─────────────────────────────────────────────────────────────────────
 
 function renderTable(months, byMonth, languages, latestMonth) {
-  const compareYears = parseInt(document.getElementById('compareYears').value, 10);
-  const compareMonths = compareYears * 12;
+  // Select values are month offsets (1 = 1 month ago, 12 = 1 year ago, …)
+  const compareMonths = parseInt(document.getElementById('compareYears').value, 10);
 
   const latestIdx = months.indexOf(latestMonth);
   const compareIdx = Math.max(0, latestIdx - compareMonths);
   const compareMonth = months[compareIdx];
 
-  const yearsLabel = compareYears === 1 ? '1 year ago' : `${compareYears} years ago`;
+  const trendLabel = compareMonths < 12
+    ? `${compareMonths}m`
+    : `${compareMonths / 12}y`;
 
   const metricLabel = document.getElementById('metric').options[document.getElementById('metric').selectedIndex].text;
   document.getElementById('tableTitle').textContent = `Top 100 languages · ${metricLabel}`;
@@ -1159,7 +1162,7 @@ function renderTable(months, byMonth, languages, latestMonth) {
 
   document.getElementById('thLatest').textContent = `${latestMonth}`;
   document.getElementById('thRankYearAgo').textContent = `Rank (${compareMonth})`;
-  document.getElementById('thTrend').textContent  = `Trend (${compareYears}y)`;
+  document.getElementById('thTrend').textContent  = `Trend (${trendLabel})`;
 
   const latestData  = byMonth.get(latestMonth);
   const compareData = byMonth.get(compareMonth);
